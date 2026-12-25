@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tire & Bladder Stretch Specification</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: #f4f6f9; color: #222; }
+    .container { max-width: 1280px; margin: 24px auto; padding: 0 16px; }
+    .header { background: #1e293b; color: #fff; padding: 18px 24px; border-radius: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .header h1 { margin: 0; font-size: 20px; }
+    .meta { font-size: 13px; color: #cbd5e1; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+    input, select { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+    input { flex: 1; min-width: 240px; }
+    .table-wrap { background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { background: #334155; color: #fff; padding: 12px 10px; text-align: center; position: sticky; top: 0; white-space: nowrap; }
+    td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: center; white-space: nowrap; }
+    /* แถบสีเทา-ขาวสลับบรรทัด */
+    tbody tr:nth-child(odd) { background-color: #ffffff; }
+    tbody tr:nth-child(even) { background-color: #f1f5f9; }
+    tbody tr:hover { background-color: #e2e8f0; }
+    .col-tid, .col-tpp { background-color: rgba(254, 240, 138, 0.35); font-weight: 600; }
+    .col-stretch { font-weight: 700; color: #0f172a; }
+    .badge-ok { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
+    .badge-warn { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Tire &amp; Bladder Stretch Calculation</h1>
+      <div class="meta" id="metaInfo">กำลังโหลดข้อมูล...</div>
+    </div>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="ค้นหา TIRE CODE หรือ BLADDER (เช่น CN7087, RB16A)..." />
+      <select id="rimFilter">
+        <option value="">ทุก Rim</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>code</th>
+            <th>Rim</th>
+            <th>BLADDER</th>
+            <th>MOLD OD</th>
+            <th>C/L NSD</th>
+            <th>T id ≈</th>
+            <th>T pp ≈</th>
+            <th>DAI stretch</th>
+            <th>Peripheral stretch</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let allItems = [];
+
+    async function loadData() {
+      try {
+        const res = await fetch('./data.json?t=' + Date.now());
+        const json = await res.json();
+        allItems = json.items || [];
+        document.getElementById('metaInfo').textContent = `อัปเดตล่าสุด: ${json.updated_at} | ทั้งหมด ${json.total} รายการ`;
+
+        const rims = [...new Set(allItems.map(x => x.rim).filter(x => x && x !== '-'))].sort();
+        const rimSelect = document.getElementById('rimFilter');
+        rims.forEach(r => {
+          const opt = document.createElement('option');
+          opt.value = r;
+          opt.textContent = r;
+          rimSelect.appendChild(opt);
+        });
+
+        renderTable();
+      } catch (e) {
+        document.getElementById('metaInfo').textContent = 'ไม่พบไฟล์ data.json (กรุณารัน build_web_report.ps1 ก่อน)';
+      }
+    }
+
+    function renderTable() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const rim = document.getElementById('rimFilter').value;
+      const tbody = document.getElementById('tableBody');
+
+      const filtered = allItems.filter(item => {
+        const matchRim = !rim || item.rim === rim;
+        const matchText = !q || item.code.toLowerCase().includes(q) || item.bladder.toLowerCase().includes(q);
+        return matchRim && matchText;
+      });
+
+      tbody.innerHTML = filtered.slice(0, 500).map(row => `
+        <tr>
+          <td><strong>${row.code}</strong></td>
+          <td>${row.rim}</td>
+          <td>${row.bladder}</td>
+          <td>${row.mold_od}</td>
+          <td>${row.cl_nsd}</td>
+          <td class="col-tid">${row.t_id}</td>
+          <td class="col-tpp">${row.t_pp}</td>
+          <td class="col-stretch">${row.dai_stretch}</td>
+          <td class="col-stretch">${row.peri_stretch}</td>
+          <td><span class="${row.status === 'OK' ? 'badge-ok' : 'badge-warn'}">${row.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderTable);
+    document.getElementById('rimFilter').addEventListener('change', renderTable);
+    loadData();
+  </script>
+</body>
+</html>
