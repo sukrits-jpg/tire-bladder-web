@@ -6,7 +6,7 @@
   <title>Tire & Bladder Stretch Specification</title>
   <style>
     body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: #f4f6f9; color: #222; }
-    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
     .header { background: #1e293b; color: #fff; padding: 18px 24px; border-radius: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
     .header h1 { margin: 0; font-size: 20px; }
     .meta { font-size: 13px; color: #cbd5e1; }
@@ -25,9 +25,12 @@
     tbody tr:nth-child(even) { background-color: #f1f5f9; }
     tbody tr:hover { background-color: #e2e8f0; }
     .col-stretch { font-weight: 700; color: #0f172a; }
+    .col-spec-new { background-color: rgba(254, 240, 138, 0.45); font-weight: 600; color: #713f12; }
+    /* สีแจ้งเตือนช่อง Peripheral stretch */
+    td.stretch-pass { background-color: #bbf7d0 !important; color: #14532d !important; font-weight: 700; }
+    td.stretch-fail { background-color: #fecaca !important; color: #7f1d1d !important; font-weight: 700; }
     .badge-ok { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
     .badge-warn { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
-    /* คลาสสำหรับซ่อนคอลัมน์ Status */
     table.hide-status th.col-status,
     table.hide-status td.col-status { display: none; }
   </style>
@@ -52,10 +55,12 @@
         <thead>
           <tr>
             <th>code</th>
+            <th>Profile (Series)</th>
             <th>Rim</th>
             <th>BLADDER</th>
             <th>DAI stretch</th>
             <th>Peripheral stretch</th>
+            <th>% Peripheral stretch (New)</th>
             <th class="col-status">Status</th>
           </tr>
         </thead>
@@ -69,7 +74,6 @@
     const specTable = document.getElementById('specTable');
     const toggleStatusBtn = document.getElementById('toggleStatusBtn');
 
-    // โหลดสถานะปุ่มเปิด/ปิด Status ที่เคยกดไว้
     let isStatusHidden = localStorage.getItem('hideStatusCol') === 'true';
     function applyStatusVisibility() {
       if (isStatusHidden) {
@@ -88,6 +92,22 @@
       localStorage.setItem('hideStatusCol', isStatusHidden);
       applyStatusVisibility();
     });
+
+    // ดึงเลขคู่หน้าของ code เป็น Profile (Series) และเทียบช่วง % Peripheral stretch (New)
+    function getProfileInfo(code) {
+      if (!code) return { series: '-', rangeText: '-', min: null, max: null };
+      const match = String(code).match(/(\d{2})/);
+      if (!match) return { series: '-', rangeText: '-', min: null, max: null };
+
+      const seriesNum = parseInt(match[1], 10);
+      if (seriesNum >= 65) {
+        return { series: match[1], rangeText: '28 - 38%', min: 28, max: 38 };
+      } else if (seriesNum >= 45) {
+        return { series: match[1], rangeText: '18 - 28%', min: 18, max: 28 };
+      } else {
+        return { series: match[1], rangeText: '15 - 25%', min: 15, max: 25 };
+      }
+    }
 
     async function loadData() {
       applyStatusVisibility();
@@ -123,16 +143,31 @@
         return matchRim && matchText;
       });
 
-      tbody.innerHTML = filtered.slice(0, 500).map(row => `
-        <tr>
-          <td><strong>${row.code}</strong></td>
-          <td>${row.rim}</td>
-          <td>${row.bladder}</td>
-          <td class="col-stretch">${row.dai_stretch}</td>
-          <td class="col-stretch">${row.peri_stretch}</td>
-          <td class="col-status"><span class="${row.status === 'OK' ? 'badge-ok' : 'badge-warn'}">${row.status}</span></td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = filtered.slice(0, 500).map(row => {
+        const prof = getProfileInfo(row.code);
+        let periClass = 'col-stretch';
+
+        if (row.peri_num !== null && row.peri_num !== undefined && prof.min !== null && prof.max !== null) {
+          if (row.peri_num >= prof.min && row.peri_num <= prof.max) {
+            periClass = 'stretch-pass';
+          } else {
+            periClass = 'stretch-fail';
+          }
+        }
+
+        return `
+          <tr>
+            <td><strong>${row.code}</strong></td>
+            <td><strong>${prof.series}</strong></td>
+            <td>${row.rim}</td>
+            <td>${row.bladder}</td>
+            <td class="col-stretch">${row.dai_stretch}</td>
+            <td class="${periClass}">${row.peri_stretch}</td>
+            <td class="col-spec-new">${prof.rangeText}</td>
+            <td class="col-status"><span class="${row.status === 'OK' ? 'badge-ok' : 'badge-warn'}">${row.status}</span></td>
+          </tr>
+        `;
+      }).join('');
     }
 
     document.getElementById('searchInput').addEventListener('input', renderTable);
