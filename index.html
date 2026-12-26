@@ -10,9 +10,12 @@
     .header { background: #1e293b; color: #fff; padding: 18px 24px; border-radius: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
     .header h1 { margin: 0; font-size: 20px; }
     .meta { font-size: 13px; color: #cbd5e1; }
-    .controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
-    input, select { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; align-items: center; }
+    input, select, button { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
     input { flex: 1; min-width: 240px; }
+    button { cursor: pointer; font-weight: 600; color: #334155; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+    button:hover { background: #e2e8f0; }
+    button.active-toggle { background: #334155; color: #fff; border-color: #334155; }
     .table-wrap { background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th { background: #334155; color: #fff; padding: 12px 10px; text-align: center; position: sticky; top: 0; white-space: nowrap; }
@@ -24,6 +27,9 @@
     .col-stretch { font-weight: 700; color: #0f172a; }
     .badge-ok { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
     .badge-warn { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
+    /* คลาสสำหรับซ่อนคอลัมน์ Status */
+    table.hide-status th.col-status,
+    table.hide-status td.col-status { display: none; }
   </style>
 </head>
 <body>
@@ -38,10 +44,11 @@
       <select id="rimFilter">
         <option value="">ทุก Rim</option>
       </select>
+      <button type="button" id="toggleStatusBtn">👁️ ซ่อน Status</button>
     </div>
 
     <div class="table-wrap">
-      <table>
+      <table id="specTable">
         <thead>
           <tr>
             <th>code</th>
@@ -49,7 +56,7 @@
             <th>BLADDER</th>
             <th>DAI stretch</th>
             <th>Peripheral stretch</th>
-            <th>Status</th>
+            <th class="col-status">Status</th>
           </tr>
         </thead>
         <tbody id="tableBody"></tbody>
@@ -59,8 +66,31 @@
 
   <script>
     let allItems = [];
+    const specTable = document.getElementById('specTable');
+    const toggleStatusBtn = document.getElementById('toggleStatusBtn');
+
+    // โหลดสถานะปุ่มเปิด/ปิด Status ที่เคยกดไว้
+    let isStatusHidden = localStorage.getItem('hideStatusCol') === 'true';
+    function applyStatusVisibility() {
+      if (isStatusHidden) {
+        specTable.classList.add('hide-status');
+        toggleStatusBtn.classList.add('active-toggle');
+        toggleStatusBtn.textContent = '👁️ แสดง Status';
+      } else {
+        specTable.classList.remove('hide-status');
+        toggleStatusBtn.classList.remove('active-toggle');
+        toggleStatusBtn.textContent = '👁️ ซ่อน Status';
+      }
+    }
+
+    toggleStatusBtn.addEventListener('click', () => {
+      isStatusHidden = !isStatusHidden;
+      localStorage.setItem('hideStatusCol', isStatusHidden);
+      applyStatusVisibility();
+    });
 
     async function loadData() {
+      applyStatusVisibility();
       try {
         const res = await fetch('./data.json?t=' + Date.now());
         const json = await res.json();
@@ -100,7 +130,7 @@
           <td>${row.bladder}</td>
           <td class="col-stretch">${row.dai_stretch}</td>
           <td class="col-stretch">${row.peri_stretch}</td>
-          <td><span class="${row.status === 'OK' ? 'badge-ok' : 'badge-warn'}">${row.status}</span></td>
+          <td class="col-status"><span class="${row.status === 'OK' ? 'badge-ok' : 'badge-warn'}">${row.status}</span></td>
         </tr>
       `).join('');
     }
