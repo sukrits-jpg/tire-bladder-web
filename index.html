@@ -2,29 +2,38 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Tire & Bladder Stretch Specification</title>
   <style>
-    body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: #f4f6f9; color: #222; }
-    .container { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
-    .header { background: #1e293b; color: #fff; padding: 18px 24px; border-radius: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-    .header h1 { margin: 0; font-size: 20px; }
-    .meta { font-size: 13px; color: #cbd5e1; }
-    .controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; align-items: center; }
-    input, select, button { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
-    input { flex: 1; min-width: 240px; }
-    button { cursor: pointer; font-weight: 600; color: #334155; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: #f4f6f9; color: #222; overflow-x: hidden; }
+    .container { max-width: 1200px; margin: 16px auto; padding: 0 12px; }
+    .header { background: #1e293b; color: #fff; padding: 14px 18px; border-radius: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .header h1 { margin: 0; font-size: 18px; }
+    .meta { font-size: 12px; color: #cbd5e1; }
+    
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
+    input, select, button { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+    input { flex: 1 1 240px; min-width: 0; }
+    select { flex: 0 1 auto; }
+    button { cursor: pointer; font-weight: 600; color: #334155; transition: all 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; }
     button:hover { background: #e2e8f0; }
     button.active-toggle { background: #334155; color: #fff; border-color: #334155; }
-    .table-wrap { background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow-x: auto; }
+
+    .table-wrap { width: 100%; background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th { background: #334155; color: #fff; padding: 12px 10px; text-align: center; position: sticky; top: 0; white-space: nowrap; }
-    td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: center; white-space: nowrap; }
+    th { background: #334155; color: #fff; padding: 10px 8px; text-align: center; position: sticky; top: 0; white-space: nowrap; z-index: 2; }
+    td { padding: 9px 8px; border-bottom: 1px solid #e2e8f0; text-align: center; white-space: nowrap; }
     tbody tr:nth-child(odd) { background-color: #ffffff; }
     tbody tr:nth-child(even) { background-color: #f1f5f9; }
     tbody tr:hover { background-color: #e2e8f0; }
 
-    /* ลิงก์คลิกที่ code */
+    /* ตรึงคอลัมน์ code ไว้ด้านซ้ายเวลาเลื่อนตารางในมือถือ */
+    th:first-child, td:first-child { position: sticky; left: 0; z-index: 1; border-right: 1px solid #cbd5e1; }
+    th:first-child { z-index: 3; background: #1e293b; }
+    tbody tr:nth-child(odd) td:first-child { background-color: #ffffff; }
+    tbody tr:nth-child(even) td:first-child { background-color: #f1f5f9; }
+
     .code-link { color: #1d4ed8; font-weight: 700; cursor: pointer; text-decoration: underline; }
     .code-link:hover { color: #1e3a8a; }
 
@@ -39,19 +48,30 @@
     table.hide-extra th.col-extra,
     table.hide-extra td.col-extra { display: none; }
 
-    /* Modal Popup สำหรับตารางเปรียบเทียบ Bladder */
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
+    /* Modal Popup */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 1000; align-items: center; justify-content: center; padding: 10px; }
     .modal-backdrop.open { display: flex; }
-    .modal-box { background: #fff; border-radius: 12px; max-width: 680px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 20px 35px rgba(0,0,0,0.25); overflow: hidden; }
-    .modal-header { background: #1e293b; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
-    .modal-header h2 { margin: 0; font-size: 17px; }
-    .modal-close { background: transparent; border: none; color: #fff; font-size: 22px; cursor: pointer; padding: 0 4px; }
+    .modal-box { background: #fff; border-radius: 12px; max-width: 680px; width: 100%; max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 20px 35px rgba(0,0,0,0.25); overflow: hidden; }
+    .modal-header { background: #1e293b; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .modal-header h2 { margin: 0; font-size: 15px; }
+    .modal-close { background: transparent; border: none; color: #fff; font-size: 24px; line-height: 1; cursor: pointer; padding: 0 4px; }
     .modal-close:hover { background: transparent; color: #fca5a5; }
-    .modal-sub { background: #f8fafc; padding: 12px 20px; border-bottom: 1px solid #e2e8f0; font-size: 13px; color: #334155; display: flex; flex-wrap: wrap; gap: 14px; }
-    .modal-body { overflow-y: auto; padding: 0; }
-    .modal-table th { background: #475569; font-size: 13px; padding: 10px 8px; }
-    .modal-table td { border: 1px solid #cbd5e1; font-size: 14px; padding: 8px 10px; }
+    .modal-sub { background: #f8fafc; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; display: flex; flex-wrap: wrap; gap: 8px 14px; }
+    .modal-body { overflow: auto; -webkit-overflow-scrolling: touch; padding: 0; }
+    .modal-table th { background: #475569; font-size: 12px; padding: 8px 6px; position: sticky; top: 0; }
+    .modal-table td { border: 1px solid #cbd5e1; font-size: 13px; padding: 7px 6px; }
     tr.current-bladder-row td:first-child { background: #4ade80 !important; font-weight: 700; color: #052e16; }
+
+    /* ปรับแต่งเฉพาะหน้าจอมือถือ */
+    @media (max-width: 640px) {
+      .container { margin: 8px auto; padding: 0 8px; }
+      .header { padding: 12px 14px; border-radius: 8px; }
+      .header h1 { font-size: 16px; }
+      input { flex: 1 1 100%; font-size: 15px; }
+      select, button { flex: 1 1 calc(50% - 4px); font-size: 13px; padding: 8px 10px; }
+      table { font-size: 12.5px; }
+      th, td { padding: 8px 6px; }
+    }
   </style>
 </head>
 <body>
@@ -62,7 +82,7 @@
     </div>
 
     <div class="controls">
-      <input type="text" id="searchInput" placeholder="ค้นหา TIRE CODE หรือ BLADDER (เช่น CN7087, RB16A)..." />
+      <input type="text" id="searchInput" placeholder="ค้นหา TIRE CODE หรือ BLADDER..." />
       <select id="rimFilter">
         <option value="">ทุก Rim</option>
       </select>
@@ -164,7 +184,7 @@
         const json = await res.json();
         allItems = json.items || [];
         allBladders = json.bladders || [];
-        document.getElementById('metaInfo').textContent = `อัปเดตล่าสุด: ${json.updated_at} | ทั้งหมด ${json.total} รายการ`;
+        document.getElementById('metaInfo').textContent = `อัปเดต: ${json.updated_at} | ทั้งหมด ${json.total} รายการ`;
 
         const rims = [...new Set(allItems.map(x => x.rim).filter(x => x && x !== '-'))].sort();
         const rimSelect = document.getElementById('rimFilter');
@@ -185,7 +205,7 @@
       const item = allItems[index];
       if (!item) return;
 
-      document.getElementById('modalTitle').textContent = `คำนวณเปรียบเทียบ BLADDER : ${item.code}`;
+      document.getElementById('modalTitle').textContent = `BLADDER : ${item.code}`;
       const prof = getProfileInfo(item.code);
 
       const tId = item.t_id_num;
@@ -193,7 +213,7 @@
       const curFootId = item.current_foot_id;
 
       if (tId === null || tId === undefined || tPp === null || tPp === undefined || curFootId === null || curFootId === undefined) {
-        document.getElementById('modalSubInfo').innerHTML = `<span>⚠️ ข้อมูลพื้นฐานไม่ครบสำหรับคำนวณ (T id: <b>${item.t_id}</b> | T pp: <b>${item.t_pp}</b> | BLADDER ปัจจุบัน: <b>${item.bladder}</b>)</span>`;
+        document.getElementById('modalSubInfo').innerHTML = `<span>⚠️ ข้อมูลไม่ครบ (T id: <b>${item.t_id}</b> | T pp: <b>${item.t_pp}</b> | BLADDER: <b>${item.bladder}</b>)</span>`;
         document.getElementById('modalTableBody').innerHTML = `<tr><td colspan="4" style="padding:18px;color:#64748b;">ไม่สามารถคำนวณได้เนื่องจากไม่มีข้อมูล FOOT ID ปัจจุบัน หรือค่าสเปกยางไม่ครบ</td></tr>`;
         bladderModal.classList.add('open');
         return;
@@ -203,12 +223,11 @@
       const maxFootId = curFootId + 10;
 
       document.getElementById('modalSubInfo').innerHTML = `
-        <span>BLADDER ปัจจุบัน: <b>${item.bladder}</b></span>
-        <span>FOOT ID ปัจจุบัน: <b>${curFootId}</b> (ช่วงที่เลือก: <b>${minFootId}</b> ถึง <b>${maxFootId}</b>)</span>
+        <span>ปัจจุบัน: <b>${item.bladder}</b> (FOOT ID: <b>${curFootId}</b>)</span>
+        <span>ช่วงที่เลือก: <b>${minFootId} - ${maxFootId}</b></span>
         <span>T id ≈ <b>${item.t_id}</b> | T pp ≈ <b>${item.t_pp}</b></span>
       `;
 
-      // กรอง Bladder ตามเงื่อนไข: FOOT ID ปัจจุบัน -60 ถึง +10
       const matchedBladders = allBladders.filter(b => b.foot_id >= minFootId && b.foot_id <= maxFootId);
 
       if (matchedBladders.length === 0) {
