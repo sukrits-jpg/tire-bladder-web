@@ -6,7 +6,7 @@
   <title>Tire & Bladder Stretch Specification</title>
   <style>
     body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: #f4f6f9; color: #222; }
-    .container { max-width: 1280px; margin: 24px auto; padding: 0 16px; }
+    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
     .header { background: #1e293b; color: #fff; padding: 18px 24px; border-radius: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
     .header h1 { margin: 0; font-size: 20px; }
     .meta { font-size: 13px; color: #cbd5e1; }
@@ -21,7 +21,6 @@
     tbody tr:nth-child(odd) { background-color: #ffffff; }
     tbody tr:nth-child(even) { background-color: #f1f5f9; }
     tbody tr:hover { background-color: #e2e8f0; }
-    .col-tid, .col-tpp { background-color: rgba(254, 240, 138, 0.35); font-weight: 600; }
     .col-stretch { font-weight: 700; color: #0f172a; }
     .badge-ok { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
     .badge-warn { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
@@ -48,10 +47,6 @@
             <th>code</th>
             <th>Rim</th>
             <th>BLADDER</th>
-            <th>MOLD OD</th>
-            <th>C/L NSD</th>
-            <th>T id ≈</th>
-            <th>T pp ≈</th>
             <th>DAI stretch</th>
             <th>Peripheral stretch</th>
             <th>Status</th>
@@ -103,10 +98,6 @@
           <td><strong>${row.code}</strong></td>
           <td>${row.rim}</td>
           <td>${row.bladder}</td>
-          <td>${row.mold_od}</td>
-          <td>${row.cl_nsd}</td>
-          <td class="col-tid">${row.t_id}</td>
-          <td class="col-tpp">${row.t_pp}</td>
           <td class="col-stretch">${row.dai_stretch}</td>
           <td class="col-stretch">${row.peri_stretch}</td>
           <td><span class="${row.status === 'OK' ? 'badge-ok' : 'badge-warn'}">${row.status}</span></td>
