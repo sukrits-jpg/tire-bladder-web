@@ -12,13 +12,21 @@
     .header h1 { margin: 0; font-size: 18px; }
     .meta { font-size: 12px; color: #cbd5e1; }
     
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px 0; align-items: center; }
     input, select, button { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
     input { flex: 1 1 240px; min-width: 0; }
     select { flex: 0 1 auto; }
     button { cursor: pointer; font-weight: 600; color: #334155; transition: all 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; }
     button:hover { background: #e2e8f0; }
     button.active-toggle { background: #334155; color: #fff; border-color: #334155; }
+
+    /* แถบตัวกรองสีหน้าหลัก (แยก DAI และ Peripheral) */
+    .main-color-filters { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+    .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .filter-label { font-size: 13px; font-weight: 700; color: #334155; min-width: 75px; }
+    .chip-btn { padding: 5px 10px; border-radius: 16px; font-size: 12px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; cursor: pointer; font-weight: 600; }
+    .chip-btn:hover { background: #e2e8f0; }
+    .chip-btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
 
     .table-wrap { width: 100%; background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -80,6 +88,10 @@
       .header h1 { font-size: 16px; }
       input { flex: 1 1 100%; font-size: 15px; }
       select, button { flex: 1 1 calc(50% - 4px); font-size: 13px; padding: 8px 10px; }
+      .main-color-filters { padding: 8px 10px; gap: 8px; }
+      .filter-group { width: 100%; }
+      .filter-label { min-width: 68px; font-size: 12px; }
+      .chip-btn { flex: 1 1 auto; text-align: center; padding: 5px 6px; font-size: 11.5px; }
       table { font-size: 12.5px; }
       th, td { padding: 8px 6px; }
       .modal-table th { font-size: 11px; white-space: normal; }
@@ -100,6 +112,24 @@
         <option value="">ทุก Rim</option>
       </select>
       <button type="button" id="toggleExtraBtn">👁️ ซ่อน Spec / Status</button>
+    </div>
+
+    <!-- ตัวกรองแยกสีของ DAI และ Peripheral บนหน้าหลัก -->
+    <div class="main-color-filters">
+      <div class="filter-group" id="daiFilterGroup">
+        <span class="filter-label">DAI :</span>
+        <button type="button" class="chip-btn active" data-val="ALL">ทั้งหมด</button>
+        <button type="button" class="chip-btn" data-val="GREEN">🟢 เขียว</button>
+        <button type="button" class="chip-btn" data-val="YELLOW">🟡 เหลือง</button>
+        <button type="button" class="chip-btn" data-val="RED">🔴 แดง</button>
+      </div>
+      <div class="filter-group" id="periFilterGroup">
+        <span class="filter-label">Peripheral :</span>
+        <button type="button" class="chip-btn active" data-val="ALL">ทั้งหมด</button>
+        <button type="button" class="chip-btn" data-val="GREEN">🟢 เขียว</button>
+        <button type="button" class="chip-btn" data-val="YELLOW">🟡 เหลือง</button>
+        <button type="button" class="chip-btn" data-val="RED">🔴 แดง</button>
+      </div>
     </div>
 
     <div class="table-wrap">
@@ -156,6 +186,8 @@
     let allBladders = [];
     let currentModalRows = [];
     let activeColorFilter = 'ALL';
+    let mainDaiFilter = 'ALL';
+    let mainPeriFilter = 'ALL';
 
     const specTable = document.getElementById('specTable');
     const toggleExtraBtn = document.getElementById('toggleExtraBtn');
@@ -180,6 +212,23 @@
       applyExtraVisibility();
     });
 
+    // จัดการปุ่มกรองสี DAI และ Peripheral บนหน้าหลัก
+    document.getElementById('daiFilterGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      mainDaiFilter = btn.dataset.val;
+      document.querySelectorAll('#daiFilterGroup .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderTable();
+    });
+
+    document.getElementById('periFilterGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      mainPeriFilter = btn.dataset.val;
+      document.querySelectorAll('#periFilterGroup .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderTable();
+    });
+
     function getProfileInfo(code) {
       if (!code) {
         return { daiText: '-', daiMin: null, daiMax: null, periText: '-', periMin: null, periMax: null };
@@ -199,7 +248,6 @@
       }
     }
 
-    // ตรวจสอบระดับสีตามเกณฑ์: เขียว (+/- ไม่เกิน 1), เหลือง (+/- ไม่เกิน 5), แดง (เกิน 5)
     function evaluateStretchLevel(val, min, max) {
       if (val === null || val === undefined || min === null || max === null) {
         return { level: 'NONE', cssClass: 'col-stretch' };
@@ -244,7 +292,6 @@
       document.getElementById('modalTitle').textContent = `BLADDER : ${item.code}`;
       const prof = getProfileInfo(item.code);
 
-      // 1. แสดง Spec ขึ้นบรรทัดใหม่ทั้ง 2 คอลัมน์
       document.getElementById('thModalDai').innerHTML = prof.daiText !== '-'
         ? `DIA. STRETCH<span class="spec-tag">(${prof.daiText})</span>`
         : 'DIA. STRETCH';
@@ -288,7 +335,6 @@
         const periEval = evaluateStretchLevel(periVal, prof.periMin, prof.periMax);
         const isCurrent = String(b.code).replace(/\s+/g, '').toUpperCase() === curBKey;
 
-        // กำหนดกลุ่มสีรวมของแถวสำหรับตัวกรอง (GREEN = เขียวทั้งคู่, YELLOW = มีเหลืองและไม่มีแดง, RED = มีแดงอย่างน้อย 1 ช่อง)
         let rowColor = 'NONE';
         if (daiEval.level === 'RED' || periEval.level === 'RED') {
           rowColor = 'RED';
@@ -361,19 +407,22 @@
       const rim = document.getElementById('rimFilter').value;
       const tbody = document.getElementById('tableBody');
 
-      const filtered = allItems
-        .map((item, idx) => ({ item, idx }))
-        .filter(({ item }) => {
-          const matchRim = !rim || item.rim === rim;
-          const matchText = !q || item.code.toLowerCase().includes(q) || item.bladder.toLowerCase().includes(q);
-          return matchRim && matchText;
-        });
+      const enriched = allItems.map((item, idx) => {
+        const prof = getProfileInfo(item.code);
+        const daiEval = evaluateStretchLevel(item.dai_num, prof.daiMin, prof.daiMax);
+        const periEval = evaluateStretchLevel(item.peri_num, prof.periMin, prof.periMax);
+        return { item, idx, prof, daiEval, periEval };
+      });
 
-      tbody.innerHTML = filtered.slice(0, 500).map(({ item: row, idx }) => {
-        const prof = getProfileInfo(row.code);
-        const daiEval = evaluateStretchLevel(row.dai_num, prof.daiMin, prof.daiMax);
-        const periEval = evaluateStretchLevel(row.peri_num, prof.periMin, prof.periMax);
+      const filtered = enriched.filter(({ item, daiEval, periEval }) => {
+        const matchRim = !rim || item.rim === rim;
+        const matchText = !q || item.code.toLowerCase().includes(q) || item.bladder.toLowerCase().includes(q);
+        const matchDai = mainDaiFilter === 'ALL' || daiEval.level === mainDaiFilter;
+        const matchPeri = mainPeriFilter === 'ALL' || periEval.level === mainPeriFilter;
+        return matchRim && matchText && matchDai && matchPeri;
+      });
 
+      tbody.innerHTML = filtered.slice(0, 500).map(({ item: row, idx, prof, daiEval, periEval }) => {
         return `
           <tr>
             <td><span class="code-link" onclick="openBladderModal(${idx})">${row.code}</span></td>
