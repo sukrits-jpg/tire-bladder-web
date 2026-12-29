@@ -12,7 +12,6 @@
     .header h1 { margin: 0; font-size: 18px; }
     .meta { font-size: 12px; color: #cbd5e1; }
     
-    /* ปุ่มกดดูรายการอัปเดตวันนี้ใน Header */
     .today-btn { background: rgba(254, 240, 138, 0.16); color: #fde047; border: 1px solid rgba(253, 224, 71, 0.55); border-radius: 16px; padding: 4px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; }
     .today-btn:hover { background: rgba(254, 240, 138, 0.28); }
     .today-btn.active { background: #fde047; color: #1e293b; border-color: #fde047; box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.35); }
@@ -25,15 +24,14 @@
     button.ctrl-btn:hover { background: #e2e8f0; }
     button.ctrl-btn.active-toggle { background: #334155; color: #fff; border-color: #334155; }
 
-    /* แถบตัวกรองสีหน้าหลัก (แยก DAI และ Peripheral) */
+    /* แถบตัวกรองสีหน้าหลัก (DAI และ PP) */
     .main-color-filters { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
     .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .filter-label { font-size: 13px; font-weight: 700; color: #334155; min-width: 75px; }
+    .filter-label { font-size: 13px; font-weight: 700; color: #334155; min-width: 38px; }
     .chip-btn { padding: 5px 10px; border-radius: 16px; font-size: 12px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; cursor: pointer; font-weight: 600; }
     .chip-btn:hover { background: #e2e8f0; }
     .chip-btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
 
-    /* แถบแสดงจำนวนรายการที่กรองได้ */
     .result-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; padding: 0 4px; font-size: 13px; color: #475569; font-weight: 600; }
     .result-count-badge { background: #e2e8f0; color: #0f172a; padding: 3px 10px; border-radius: 12px; font-size: 12.5px; }
     .reset-today-btn { background: #fef08a; color: #713f12; border: 1px solid #eab308; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -47,7 +45,6 @@
     tbody tr:nth-child(even) { background-color: #f1f5f9; }
     tbody tr:hover { background-color: #e2e8f0; }
 
-    /* ตรึงคอลัมน์ code ไว้ด้านซ้ายเวลาเลื่อนตารางในมือถือ */
     th:first-child, td:first-child { position: sticky; left: 0; z-index: 1; border-right: 1px solid #cbd5e1; }
     th:first-child { z-index: 3; background: #1e293b; }
     tbody tr:nth-child(odd) td:first-child { background-color: #ffffff; }
@@ -98,7 +95,7 @@
       select, button.ctrl-btn { flex: 1 1 calc(50% - 4px); font-size: 13px; padding: 8px 10px; }
       .main-color-filters { padding: 8px 10px; gap: 8px; }
       .filter-group { width: 100%; }
-      .filter-label { min-width: 68px; font-size: 12px; }
+      .filter-label { min-width: 34px; font-size: 12px; }
       .chip-btn { flex: 1 1 auto; text-align: center; padding: 5px 6px; font-size: 11px; }
       table { font-size: 12.5px; }
       th, td { padding: 8px 6px; }
@@ -122,7 +119,7 @@
       <button type="button" class="ctrl-btn" id="toggleExtraBtn">👁️ ซ่อน Spec / Status</button>
     </div>
 
-    <!-- ตัวกรองแยกสีของ DAI และ Peripheral บนหน้าหลัก -->
+    <!-- ตัวกรองแยกสีของ DAI และ PP บนหน้าหลัก -->
     <div class="main-color-filters">
       <div class="filter-group" id="daiFilterGroup">
         <span class="filter-label">DAI :</span>
@@ -132,7 +129,7 @@
         <button type="button" class="chip-btn" data-val="RED">🔴 แดง (>5%)</button>
       </div>
       <div class="filter-group" id="periFilterGroup">
-        <span class="filter-label">Peripheral :</span>
+        <span class="filter-label">PP :</span>
         <button type="button" class="chip-btn active" data-val="ALL">ทั้งหมด</button>
         <button type="button" class="chip-btn" data-val="GREEN">🟢 เขียว (±1%)</button>
         <button type="button" class="chip-btn" data-val="YELLOW">🟡 เหลือง (±5%)</button>
@@ -182,7 +179,7 @@
           <button type="button" class="chip-btn" data-val="RED">🔴 แดง (>5%)</button>
         </div>
         <div class="filter-group" id="modalPeriFilterGroup">
-          <span class="filter-label">Peripheral :</span>
+          <span class="filter-label">PP :</span>
           <button type="button" class="chip-btn active" data-val="ALL">ทั้งหมด</button>
           <button type="button" class="chip-btn" data-val="GREEN">🟢 เขียว (±1%)</button>
           <button type="button" class="chip-btn" data-val="YELLOW">🟡 เหลือง (±5%)</button>
@@ -241,7 +238,6 @@
       applyExtraVisibility();
     });
 
-    // กดปุ่ม อัปเดตวันนี้: X code เพื่อสลับกรองเฉพาะรายการวันนี้
     function toggleTodayFilter(forceState) {
       onlyTodayFilter = typeof forceState === 'boolean' ? forceState : !onlyTodayFilter;
       todayFilterBtn.classList.toggle('active', onlyTodayFilter);
