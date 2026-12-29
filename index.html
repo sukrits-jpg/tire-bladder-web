@@ -40,8 +40,12 @@
     .col-stretch { font-weight: 700; color: #0f172a; }
     .col-spec-dai { background-color: rgba(186, 230, 253, 0.45); font-weight: 600; color: #0369a1; }
     .col-spec-new { background-color: rgba(254, 240, 138, 0.45); font-weight: 600; color: #713f12; }
-    td.stretch-pass { background-color: #bbf7d0 !important; color: #14532d !important; font-weight: 700; }
-    td.stretch-fail { background-color: #fecaca !important; color: #7f1d1d !important; font-weight: 700; }
+
+    /* เงื่อนไขสี 3 ระดับ: เขียว (+/- ไม่เกิน 1), เหลือง (+/- ไม่เกิน 5), แดง (เกิน 5) */
+    td.stretch-green  { background-color: #bbf7d0 !important; color: #14532d !important; font-weight: 700; }
+    td.stretch-yellow { background-color: #fef08a !important; color: #713f12 !important; font-weight: 700; }
+    td.stretch-red    { background-color: #fecaca !important; color: #7f1d1d !important; font-weight: 700; }
+
     .badge-ok { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
     .badge-warn { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
 
@@ -56,11 +60,17 @@
     .modal-header h2 { margin: 0; font-size: 15px; }
     .modal-close { background: transparent; border: none; color: #fff; font-size: 24px; line-height: 1; cursor: pointer; padding: 0 4px; }
     .modal-close:hover { background: transparent; color: #fca5a5; }
-    .modal-sub { background: #f8fafc; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; display: flex; flex-wrap: wrap; gap: 8px 14px; }
+    .modal-sub { background: #f8fafc; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+    
+    /* ปุ่มตัวกรอง 3 สีใน Popup */
+    .modal-filters { background: #f1f5f9; padding: 8px 12px; border-bottom: 1px solid #cbd5e1; display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-chip { padding: 5px 10px; border-radius: 16px; font-size: 12px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; font-weight: 600; }
+    .filter-chip.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+
     .modal-body { overflow: auto; -webkit-overflow-scrolling: touch; padding: 0; }
-    .modal-table th { background: #475569; font-size: 12px; padding: 8px 6px; position: sticky; top: 0; }
+    .modal-table th { background: #475569; font-size: 12px; padding: 8px 6px; position: sticky; top: 0; line-height: 1.35; }
     .modal-table td { border: 1px solid #cbd5e1; font-size: 13px; padding: 7px 6px; }
-    .spec-tag { color: #fde047; font-weight: 700; }
+    .spec-tag { display: block; color: #fde047; font-weight: 700; font-size: 11.5px; margin-top: 2px; }
     tr.current-bladder-row td:first-child { background: #4ade80 !important; font-weight: 700; color: #052e16; }
 
     /* ปรับแต่งเฉพาะหน้าจอมือถือ */
@@ -72,7 +82,8 @@
       select, button { flex: 1 1 calc(50% - 4px); font-size: 13px; padding: 8px 10px; }
       table { font-size: 12.5px; }
       th, td { padding: 8px 6px; }
-      .modal-table th { font-size: 11px; white-space: normal; line-height: 1.3; }
+      .modal-table th { font-size: 11px; white-space: normal; }
+      .filter-chip { flex: 1 1 auto; text-align: center; font-size: 11.5px; padding: 5px 8px; }
     }
   </style>
 </head>
@@ -118,6 +129,12 @@
         <button type="button" class="modal-close" id="closeModalBtn">&times;</button>
       </div>
       <div class="modal-sub" id="modalSubInfo"></div>
+      <div class="modal-filters" id="modalFilters">
+        <button type="button" class="filter-chip active" data-color="ALL">ทั้งหมด</button>
+        <button type="button" class="filter-chip" data-color="GREEN">🟢 เขียว (±1%)</button>
+        <button type="button" class="filter-chip" data-color="YELLOW">🟡 เหลือง (±5%)</button>
+        <button type="button" class="filter-chip" data-color="RED">🔴 แดง (>5%)</button>
+      </div>
       <div class="modal-body">
         <table class="modal-table">
           <thead>
@@ -137,6 +154,9 @@
   <script>
     let allItems = [];
     let allBladders = [];
+    let currentModalRows = [];
+    let activeColorFilter = 'ALL';
+
     const specTable = document.getElementById('specTable');
     const toggleExtraBtn = document.getElementById('toggleExtraBtn');
     const bladderModal = document.getElementById('bladderModal');
@@ -179,6 +199,20 @@
       }
     }
 
+    // ตรวจสอบระดับสีตามเกณฑ์: เขียว (+/- ไม่เกิน 1), เหลือง (+/- ไม่เกิน 5), แดง (เกิน 5)
+    function evaluateStretchLevel(val, min, max) {
+      if (val === null || val === undefined || min === null || max === null) {
+        return { level: 'NONE', cssClass: 'col-stretch' };
+      }
+      if (val >= (min - 1) && val <= (max + 1)) {
+        return { level: 'GREEN', cssClass: 'stretch-green' };
+      }
+      if (val >= (min - 5) && val <= (max + 5)) {
+        return { level: 'YELLOW', cssClass: 'stretch-yellow' };
+      }
+      return { level: 'RED', cssClass: 'stretch-red' };
+    }
+
     async function loadData() {
       applyExtraVisibility();
       try {
@@ -210,17 +244,21 @@
       document.getElementById('modalTitle').textContent = `BLADDER : ${item.code}`;
       const prof = getProfileInfo(item.code);
 
-      // แสดง Spec บนหัวตาราง Popup ทั้ง 2 จุด
+      // 1. แสดง Spec ขึ้นบรรทัดใหม่ทั้ง 2 คอลัมน์
       document.getElementById('thModalDai').innerHTML = prof.daiText !== '-'
-        ? `DIA. STRETCH <span class="spec-tag">(${prof.daiText})</span>`
+        ? `DIA. STRETCH<span class="spec-tag">(${prof.daiText})</span>`
         : 'DIA. STRETCH';
       document.getElementById('thModalPeri').innerHTML = prof.periText !== '-'
-        ? `Peripheral stretch <span class="spec-tag">(${prof.periText})</span>`
+        ? `Peripheral stretch<span class="spec-tag">(${prof.periText})</span>`
         : 'Peripheral stretch';
 
       const tId = item.t_id_num;
       const tPp = item.t_pp_num;
       const curFootId = item.current_foot_id;
+
+      currentModalRows = [];
+      activeColorFilter = 'ALL';
+      updateFilterChips();
 
       if (tId === null || tId === undefined || tPp === null || tPp === undefined || curFootId === null || curFootId === undefined) {
         document.getElementById('modalSubInfo').innerHTML = `<span>⚠️ ข้อมูลไม่ครบ (T id: <b>${item.t_id}</b> | T pp: <b>${item.t_pp}</b> | BLADDER: <b>${item.bladder}</b>)</span>`;
@@ -239,41 +277,79 @@
       `;
 
       const matchedBladders = allBladders.filter(b => b.foot_id >= minFootId && b.foot_id <= maxFootId);
+      const curBKey = String(item.bladder || '').replace(/\s+/g, '').toUpperCase();
 
-      if (matchedBladders.length === 0) {
-        document.getElementById('modalTableBody').innerHTML = `<tr><td colspan="4" style="padding:18px;color:#64748b;">ไม่พบ BLADDER ที่มีค่า FOOT ID ในช่วง ${minFootId} - ${maxFootId}</td></tr>`;
-      } else {
-        const curBKey = String(item.bladder || '').replace(/\s+/g, '').toUpperCase();
-        document.getElementById('modalTableBody').innerHTML = matchedBladders.map(b => {
-          const daiVal = ((tId - b.bd_od) / b.bd_od) * 100.0;
-          const periNumPart = (tPp + (25.4 * b.rim) - (b.foot_id + 2.0 * b.foot_w)) - b.bd_pp;
-          const periVal = (periNumPart / b.bd_pp) * 100.0;
+      currentModalRows = matchedBladders.map(b => {
+        const daiVal = ((tId - b.bd_od) / b.bd_od) * 100.0;
+        const periNumPart = (tPp + (25.4 * b.rim) - (b.foot_id + 2.0 * b.foot_w)) - b.bd_pp;
+        const periVal = (periNumPart / b.bd_pp) * 100.0;
 
-          let daiClass = 'col-stretch';
-          if (prof.daiMin !== null && prof.daiMax !== null) {
-            daiClass = (daiVal >= prof.daiMin && daiVal <= prof.daiMax) ? 'stretch-pass' : 'stretch-fail';
-          }
+        const daiEval = evaluateStretchLevel(daiVal, prof.daiMin, prof.daiMax);
+        const periEval = evaluateStretchLevel(periVal, prof.periMin, prof.periMax);
+        const isCurrent = String(b.code).replace(/\s+/g, '').toUpperCase() === curBKey;
 
-          let periClass = 'col-stretch';
-          if (prof.periMin !== null && prof.periMax !== null) {
-            periClass = (periVal >= prof.periMin && periVal <= prof.periMax) ? 'stretch-pass' : 'stretch-fail';
-          }
+        // กำหนดกลุ่มสีรวมของแถวสำหรับตัวกรอง (GREEN = เขียวทั้งคู่, YELLOW = มีเหลืองและไม่มีแดง, RED = มีแดงอย่างน้อย 1 ช่อง)
+        let rowColor = 'NONE';
+        if (daiEval.level === 'RED' || periEval.level === 'RED') {
+          rowColor = 'RED';
+        } else if (daiEval.level === 'YELLOW' || periEval.level === 'YELLOW') {
+          rowColor = 'YELLOW';
+        } else if (daiEval.level === 'GREEN' && periEval.level === 'GREEN') {
+          rowColor = 'GREEN';
+        }
 
-          const isCurrent = String(b.code).replace(/\s+/g, '').toUpperCase() === curBKey;
+        return {
+          code: b.code,
+          foot_id: b.foot_id,
+          daiText: daiVal.toFixed(2) + '%',
+          daiClass: daiEval.cssClass,
+          periText: periVal.toFixed(2) + '%',
+          periClass: periEval.cssClass,
+          isCurrent,
+          rowColor
+        };
+      });
 
-          return `
-            <tr class="${isCurrent ? 'current-bladder-row' : ''}">
-              <td>${b.code}</td>
-              <td><strong>${b.foot_id}</strong></td>
-              <td class="${daiClass}">${daiVal.toFixed(2)}%</td>
-              <td class="${periClass}">${periVal.toFixed(2)}%</td>
-            </tr>
-          `;
-        }).join('');
-      }
-
+      renderModalRows();
       bladderModal.classList.add('open');
     }
+
+    function renderModalRows() {
+      const tbody = document.getElementById('modalTableBody');
+      if (currentModalRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="padding:18px;color:#64748b;">ไม่พบ BLADDER ในช่วง FOOT ID ที่กำหนด</td></tr>`;
+        return;
+      }
+
+      const filtered = currentModalRows.filter(r => activeColorFilter === 'ALL' || r.rowColor === activeColorFilter);
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="padding:18px;color:#64748b;">ไม่มีรายการ BLADDER ในกลุ่มสีที่เลือก</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr class="${r.isCurrent ? 'current-bladder-row' : ''}">
+          <td>${r.code}</td>
+          <td><strong>${r.foot_id}</strong></td>
+          <td class="${r.daiClass}">${r.daiText}</td>
+          <td class="${r.periClass}">${r.periText}</td>
+        </tr>
+      `).join('');
+    }
+
+    function updateFilterChips() {
+      document.querySelectorAll('#modalFilters .filter-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.color === activeColorFilter);
+      });
+    }
+
+    document.getElementById('modalFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-chip');
+      if (!btn) return;
+      activeColorFilter = btn.dataset.color;
+      updateFilterChips();
+      renderModalRows();
+    });
 
     document.getElementById('closeModalBtn').addEventListener('click', () => bladderModal.classList.remove('open'));
     bladderModal.addEventListener('click', (e) => {
@@ -295,25 +371,17 @@
 
       tbody.innerHTML = filtered.slice(0, 500).map(({ item: row, idx }) => {
         const prof = getProfileInfo(row.code);
-
-        let daiClass = 'col-stretch';
-        if (row.dai_num !== null && row.dai_num !== undefined && prof.daiMin !== null && prof.daiMax !== null) {
-          daiClass = (row.dai_num >= prof.daiMin && row.dai_num <= prof.daiMax) ? 'stretch-pass' : 'stretch-fail';
-        }
-
-        let periClass = 'col-stretch';
-        if (row.peri_num !== null && row.peri_num !== undefined && prof.periMin !== null && prof.periMax !== null) {
-          periClass = (row.peri_num >= prof.periMin && row.peri_num <= prof.periMax) ? 'stretch-pass' : 'stretch-fail';
-        }
+        const daiEval = evaluateStretchLevel(row.dai_num, prof.daiMin, prof.daiMax);
+        const periEval = evaluateStretchLevel(row.peri_num, prof.periMin, prof.periMax);
 
         return `
           <tr>
             <td><span class="code-link" onclick="openBladderModal(${idx})">${row.code}</span></td>
             <td>${row.rim}</td>
             <td>${row.bladder}</td>
-            <td class="${daiClass}">${row.dai_stretch}</td>
+            <td class="${daiEval.cssClass}">${row.dai_stretch}</td>
             <td class="col-spec-dai col-extra">${prof.daiText}</td>
-            <td class="${periClass}">${row.peri_stretch}</td>
+            <td class="${periEval.cssClass}">${row.peri_stretch}</td>
             <td class="col-spec-new col-extra">${prof.periText}</td>
             <td class="col-extra"><span class="${row.status === 'OK' ? 'badge-ok' : 'badge-warn'}">${row.status}</span></td>
           </tr>
