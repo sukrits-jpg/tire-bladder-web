@@ -8,25 +8,36 @@
     * { box-sizing: border-box; }
     body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: #f4f6f9; color: #222; overflow-x: hidden; }
     .container { max-width: 1200px; margin: 16px auto; padding: 0 12px; }
-    .header { background: #1e293b; color: #fff; padding: 14px 18px; border-radius: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .header { background: #1e293b; color: #fff; padding: 14px 18px; border-radius: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
     .header h1 { margin: 0; font-size: 18px; }
     .meta { font-size: 12px; color: #cbd5e1; }
     
+    /* ปุ่มกดดูรายการอัปเดตวันนี้ใน Header */
+    .today-btn { background: rgba(254, 240, 138, 0.16); color: #fde047; border: 1px solid rgba(253, 224, 71, 0.55); border-radius: 16px; padding: 4px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s; }
+    .today-btn:hover { background: rgba(254, 240, 138, 0.28); }
+    .today-btn.active { background: #fde047; color: #1e293b; border-color: #fde047; box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.35); }
+    
     .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px 0; align-items: center; }
-    input, select, button { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+    input, select, button.ctrl-btn { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
     input { flex: 1 1 240px; min-width: 0; }
     select { flex: 0 1 auto; }
-    button { cursor: pointer; font-weight: 600; color: #334155; transition: all 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; }
-    button:hover { background: #e2e8f0; }
-    button.active-toggle { background: #334155; color: #fff; border-color: #334155; }
+    button.ctrl-btn { cursor: pointer; font-weight: 600; color: #334155; transition: all 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; }
+    button.ctrl-btn:hover { background: #e2e8f0; }
+    button.ctrl-btn.active-toggle { background: #334155; color: #fff; border-color: #334155; }
 
     /* แถบตัวกรองสีหน้าหลัก (แยก DAI และ Peripheral) */
-    .main-color-filters { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+    .main-color-filters { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
     .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .filter-label { font-size: 13px; font-weight: 700; color: #334155; min-width: 75px; }
     .chip-btn { padding: 5px 10px; border-radius: 16px; font-size: 12px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; cursor: pointer; font-weight: 600; }
     .chip-btn:hover { background: #e2e8f0; }
     .chip-btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+
+    /* แถบแสดงจำนวนรายการที่กรองได้ */
+    .result-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; padding: 0 4px; font-size: 13px; color: #475569; font-weight: 600; }
+    .result-count-badge { background: #e2e8f0; color: #0f172a; padding: 3px 10px; border-radius: 12px; font-size: 12.5px; }
+    .reset-today-btn { background: #fef08a; color: #713f12; border: 1px solid #eab308; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .reset-today-btn:hover { background: #fde047; }
 
     .table-wrap { width: 100%; background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -44,12 +55,12 @@
 
     .code-link { color: #1d4ed8; font-weight: 700; cursor: pointer; text-decoration: underline; }
     .code-link:hover { color: #1e3a8a; }
+    .new-tag { background: #fef08a; color: #854d0e; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 6px; margin-left: 4px; vertical-align: middle; }
 
     .col-stretch { font-weight: 700; color: #0f172a; }
     .col-spec-dai { background-color: rgba(186, 230, 253, 0.45); font-weight: 600; color: #0369a1; }
     .col-spec-new { background-color: rgba(254, 240, 138, 0.45); font-weight: 600; color: #713f12; }
 
-    /* เงื่อนไขสี 3 ระดับ: เขียว (+/- ไม่เกิน 1), เหลือง (+/- ไม่เกิน 5), แดง (เกิน 5) */
     td.stretch-green  { background-color: #bbf7d0 !important; color: #14532d !important; font-weight: 700; }
     td.stretch-yellow { background-color: #fef08a !important; color: #713f12 !important; font-weight: 700; }
     td.stretch-red    { background-color: #fecaca !important; color: #7f1d1d !important; font-weight: 700; }
@@ -70,10 +81,8 @@
     .modal-close:hover { background: transparent; color: #fca5a5; }
     .modal-sub { background: #f8fafc; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155; display: flex; flex-wrap: wrap; gap: 6px 14px; }
     
-    /* ปุ่มตัวกรอง 3 สีใน Popup */
-    .modal-filters { background: #f1f5f9; padding: 8px 12px; border-bottom: 1px solid #cbd5e1; display: flex; flex-wrap: wrap; gap: 6px; }
-    .filter-chip { padding: 5px 10px; border-radius: 16px; font-size: 12px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; font-weight: 600; }
-    .filter-chip.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .modal-filters { background: #f1f5f9; padding: 8px 12px; border-bottom: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 6px; }
+    .modal-count-bar { font-size: 12px; color: #334155; font-weight: 600; padding-top: 2px; }
 
     .modal-body { overflow: auto; -webkit-overflow-scrolling: touch; padding: 0; }
     .modal-table th { background: #475569; font-size: 12px; padding: 8px 6px; position: sticky; top: 0; line-height: 1.35; }
@@ -81,21 +90,19 @@
     .spec-tag { display: block; color: #fde047; font-weight: 700; font-size: 11.5px; margin-top: 2px; }
     tr.current-bladder-row td:first-child { background: #4ade80 !important; font-weight: 700; color: #052e16; }
 
-    /* ปรับแต่งเฉพาะหน้าจอมือถือ */
     @media (max-width: 640px) {
       .container { margin: 8px auto; padding: 0 8px; }
       .header { padding: 12px 14px; border-radius: 8px; }
       .header h1 { font-size: 16px; }
       input { flex: 1 1 100%; font-size: 15px; }
-      select, button { flex: 1 1 calc(50% - 4px); font-size: 13px; padding: 8px 10px; }
+      select, button.ctrl-btn { flex: 1 1 calc(50% - 4px); font-size: 13px; padding: 8px 10px; }
       .main-color-filters { padding: 8px 10px; gap: 8px; }
       .filter-group { width: 100%; }
       .filter-label { min-width: 68px; font-size: 12px; }
-      .chip-btn { flex: 1 1 auto; text-align: center; padding: 5px 6px; font-size: 11.5px; }
+      .chip-btn { flex: 1 1 auto; text-align: center; padding: 5px 6px; font-size: 11px; }
       table { font-size: 12.5px; }
       th, td { padding: 8px 6px; }
       .modal-table th { font-size: 11px; white-space: normal; }
-      .filter-chip { flex: 1 1 auto; text-align: center; font-size: 11.5px; padding: 5px 8px; }
     }
   </style>
 </head>
@@ -104,6 +111,7 @@
     <div class="header">
       <h1>Tire &amp; Bladder Stretch Calculation</h1>
       <div class="meta" id="metaInfo">กำลังโหลดข้อมูล...</div>
+      <button type="button" class="today-btn" id="todayFilterBtn" title="คลิกเพื่อกรองเฉพาะ code ที่อัปเดตวันนี้">อัปเดตวันนี้: 0 code</button>
     </div>
 
     <div class="controls">
@@ -111,7 +119,7 @@
       <select id="rimFilter">
         <option value="">ทุก Rim</option>
       </select>
-      <button type="button" id="toggleExtraBtn">👁️ ซ่อน Spec / Status</button>
+      <button type="button" class="ctrl-btn" id="toggleExtraBtn">👁️ ซ่อน Spec / Status</button>
     </div>
 
     <!-- ตัวกรองแยกสีของ DAI และ Peripheral บนหน้าหลัก -->
@@ -119,17 +127,23 @@
       <div class="filter-group" id="daiFilterGroup">
         <span class="filter-label">DAI :</span>
         <button type="button" class="chip-btn active" data-val="ALL">ทั้งหมด</button>
-        <button type="button" class="chip-btn" data-val="GREEN">🟢 เขียว</button>
-        <button type="button" class="chip-btn" data-val="YELLOW">🟡 เหลือง</button>
-        <button type="button" class="chip-btn" data-val="RED">🔴 แดง</button>
+        <button type="button" class="chip-btn" data-val="GREEN">🟢 เขียว (±1%)</button>
+        <button type="button" class="chip-btn" data-val="YELLOW">🟡 เหลือง (±5%)</button>
+        <button type="button" class="chip-btn" data-val="RED">🔴 แดง (>5%)</button>
       </div>
       <div class="filter-group" id="periFilterGroup">
         <span class="filter-label">Peripheral :</span>
         <button type="button" class="chip-btn active" data-val="ALL">ทั้งหมด</button>
-        <button type="button" class="chip-btn" data-val="GREEN">🟢 เขียว</button>
-        <button type="button" class="chip-btn" data-val="YELLOW">🟡 เหลือง</button>
-        <button type="button" class="chip-btn" data-val="RED">🔴 แดง</button>
+        <button type="button" class="chip-btn" data-val="GREEN">🟢 เขียว (±1%)</button>
+        <button type="button" class="chip-btn" data-val="YELLOW">🟡 เหลือง (±5%)</button>
+        <button type="button" class="chip-btn" data-val="RED">🔴 แดง (>5%)</button>
       </div>
+    </div>
+
+    <!-- แสดงจำนวนรายการที่กรองได้ และปุ่มล้างตัวกรองอัปเดตวันนี้ -->
+    <div class="result-bar">
+      <span class="result-count-badge" id="filteredCountInfo">กำลังโหลดรายการ...</span>
+      <button type="button" class="reset-today-btn" id="resetTodayBtn" style="display:none;">✕ แสดงทั้งหมด</button>
     </div>
 
     <div class="table-wrap">
@@ -159,11 +173,22 @@
         <button type="button" class="modal-close" id="closeModalBtn">&times;</button>
       </div>
       <div class="modal-sub" id="modalSubInfo"></div>
-      <div class="modal-filters" id="modalFilters">
-        <button type="button" class="filter-chip active" data-color="ALL">ทั้งหมด</button>
-        <button type="button" class="filter-chip" data-color="GREEN">🟢 เขียว (±1%)</button>
-        <button type="button" class="filter-chip" data-color="YELLOW">🟡 เหลือง (±5%)</button>
-        <button type="button" class="filter-chip" data-color="RED">🔴 แดง (>5%)</button>
+      <div class="modal-filters">
+        <div class="filter-group" id="modalDaiFilterGroup">
+          <span class="filter-label">DAI :</span>
+          <button type="button" class="chip-btn active" data-val="ALL">ทั้งหมด</button>
+          <button type="button" class="chip-btn" data-val="GREEN">🟢 เขียว (±1%)</button>
+          <button type="button" class="chip-btn" data-val="YELLOW">🟡 เหลือง (±5%)</button>
+          <button type="button" class="chip-btn" data-val="RED">🔴 แดง (>5%)</button>
+        </div>
+        <div class="filter-group" id="modalPeriFilterGroup">
+          <span class="filter-label">Peripheral :</span>
+          <button type="button" class="chip-btn active" data-val="ALL">ทั้งหมด</button>
+          <button type="button" class="chip-btn" data-val="GREEN">🟢 เขียว (±1%)</button>
+          <button type="button" class="chip-btn" data-val="YELLOW">🟡 เหลือง (±5%)</button>
+          <button type="button" class="chip-btn" data-val="RED">🔴 แดง (>5%)</button>
+        </div>
+        <div class="modal-count-bar" id="modalFilteredCountInfo"></div>
       </div>
       <div class="modal-body">
         <table class="modal-table">
@@ -185,12 +210,16 @@
     let allItems = [];
     let allBladders = [];
     let currentModalRows = [];
-    let activeColorFilter = 'ALL';
+    let modalDaiFilter = 'ALL';
+    let modalPeriFilter = 'ALL';
     let mainDaiFilter = 'ALL';
     let mainPeriFilter = 'ALL';
+    let onlyTodayFilter = false;
 
     const specTable = document.getElementById('specTable');
     const toggleExtraBtn = document.getElementById('toggleExtraBtn');
+    const todayFilterBtn = document.getElementById('todayFilterBtn');
+    const resetTodayBtn = document.getElementById('resetTodayBtn');
     const bladderModal = document.getElementById('bladderModal');
 
     let isExtraHidden = localStorage.getItem('hideExtraCols') === 'true';
@@ -212,7 +241,17 @@
       applyExtraVisibility();
     });
 
-    // จัดการปุ่มกรองสี DAI และ Peripheral บนหน้าหลัก
+    // กดปุ่ม อัปเดตวันนี้: X code เพื่อสลับกรองเฉพาะรายการวันนี้
+    function toggleTodayFilter(forceState) {
+      onlyTodayFilter = typeof forceState === 'boolean' ? forceState : !onlyTodayFilter;
+      todayFilterBtn.classList.toggle('active', onlyTodayFilter);
+      resetTodayBtn.style.display = onlyTodayFilter ? 'inline-block' : 'none';
+      renderTable();
+    }
+
+    todayFilterBtn.addEventListener('click', () => toggleTodayFilter());
+    resetTodayBtn.addEventListener('click', () => toggleTodayFilter(false));
+
     document.getElementById('daiFilterGroup').addEventListener('click', (e) => {
       const btn = e.target.closest('.chip-btn');
       if (!btn) return;
@@ -227,6 +266,22 @@
       mainPeriFilter = btn.dataset.val;
       document.querySelectorAll('#periFilterGroup .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
       renderTable();
+    });
+
+    document.getElementById('modalDaiFilterGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      modalDaiFilter = btn.dataset.val;
+      updateModalFilterChips();
+      renderModalRows();
+    });
+
+    document.getElementById('modalPeriFilterGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      modalPeriFilter = btn.dataset.val;
+      updateModalFilterChips();
+      renderModalRows();
     });
 
     function getProfileInfo(code) {
@@ -269,6 +324,8 @@
         allItems = json.items || [];
         allBladders = json.bladders || [];
         document.getElementById('metaInfo').textContent = `อัปเดต: ${json.updated_at} | ทั้งหมด ${json.total} รายการ`;
+        const todayCount = json.updated_today_count !== undefined ? json.updated_today_count : 0;
+        todayFilterBtn.textContent = `อัปเดตวันนี้: ${todayCount} code`;
 
         const rims = [...new Set(allItems.map(x => x.rim).filter(x => x && x !== '-'))].sort();
         const rimSelect = document.getElementById('rimFilter');
@@ -304,11 +361,13 @@
       const curFootId = item.current_foot_id;
 
       currentModalRows = [];
-      activeColorFilter = 'ALL';
-      updateFilterChips();
+      modalDaiFilter = 'ALL';
+      modalPeriFilter = 'ALL';
+      updateModalFilterChips();
 
       if (tId === null || tId === undefined || tPp === null || tPp === undefined || curFootId === null || curFootId === undefined) {
         document.getElementById('modalSubInfo').innerHTML = `<span>⚠️ ข้อมูลไม่ครบ (T id: <b>${item.t_id}</b> | T pp: <b>${item.t_pp}</b> | BLADDER: <b>${item.bladder}</b>)</span>`;
+        document.getElementById('modalFilteredCountInfo').textContent = 'พบ 0 รายการ';
         document.getElementById('modalTableBody').innerHTML = `<tr><td colspan="4" style="padding:18px;color:#64748b;">ไม่สามารถคำนวณได้เนื่องจากไม่มีข้อมูล FOOT ID ปัจจุบัน หรือค่าสเปกยางไม่ครบ</td></tr>`;
         bladderModal.classList.add('open');
         return;
@@ -335,24 +394,16 @@
         const periEval = evaluateStretchLevel(periVal, prof.periMin, prof.periMax);
         const isCurrent = String(b.code).replace(/\s+/g, '').toUpperCase() === curBKey;
 
-        let rowColor = 'NONE';
-        if (daiEval.level === 'RED' || periEval.level === 'RED') {
-          rowColor = 'RED';
-        } else if (daiEval.level === 'YELLOW' || periEval.level === 'YELLOW') {
-          rowColor = 'YELLOW';
-        } else if (daiEval.level === 'GREEN' && periEval.level === 'GREEN') {
-          rowColor = 'GREEN';
-        }
-
         return {
           code: b.code,
           foot_id: b.foot_id,
           daiText: daiVal.toFixed(2) + '%',
           daiClass: daiEval.cssClass,
+          daiLevel: daiEval.level,
           periText: periVal.toFixed(2) + '%',
           periClass: periEval.cssClass,
-          isCurrent,
-          rowColor
+          periLevel: periEval.level,
+          isCurrent
         };
       });
 
@@ -362,12 +413,22 @@
 
     function renderModalRows() {
       const tbody = document.getElementById('modalTableBody');
+      const modalCountEl = document.getElementById('modalFilteredCountInfo');
+
       if (currentModalRows.length === 0) {
+        modalCountEl.textContent = 'พบ 0 จาก 0 รายการ';
         tbody.innerHTML = `<tr><td colspan="4" style="padding:18px;color:#64748b;">ไม่พบ BLADDER ในช่วง FOOT ID ที่กำหนด</td></tr>`;
         return;
       }
 
-      const filtered = currentModalRows.filter(r => activeColorFilter === 'ALL' || r.rowColor === activeColorFilter);
+      const filtered = currentModalRows.filter(r => {
+        const matchDai = modalDaiFilter === 'ALL' || r.daiLevel === modalDaiFilter;
+        const matchPeri = modalPeriFilter === 'ALL' || r.periLevel === modalPeriFilter;
+        return matchDai && matchPeri;
+      });
+
+      modalCountEl.textContent = `พบ ${filtered.length.toLocaleString()} จาก ${currentModalRows.length.toLocaleString()} รายการ`;
+
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="4" style="padding:18px;color:#64748b;">ไม่มีรายการ BLADDER ในกลุ่มสีที่เลือก</td></tr>`;
         return;
@@ -383,19 +444,14 @@
       `).join('');
     }
 
-    function updateFilterChips() {
-      document.querySelectorAll('#modalFilters .filter-chip').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.color === activeColorFilter);
+    function updateModalFilterChips() {
+      document.querySelectorAll('#modalDaiFilterGroup .chip-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.val === modalDaiFilter);
+      });
+      document.querySelectorAll('#modalPeriFilterGroup .chip-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.val === modalPeriFilter);
       });
     }
-
-    document.getElementById('modalFilters').addEventListener('click', (e) => {
-      const btn = e.target.closest('.filter-chip');
-      if (!btn) return;
-      activeColorFilter = btn.dataset.color;
-      updateFilterChips();
-      renderModalRows();
-    });
 
     document.getElementById('closeModalBtn').addEventListener('click', () => bladderModal.classList.remove('open'));
     bladderModal.addEventListener('click', (e) => {
@@ -406,6 +462,7 @@
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const rim = document.getElementById('rimFilter').value;
       const tbody = document.getElementById('tableBody');
+      const countEl = document.getElementById('filteredCountInfo');
 
       const enriched = allItems.map((item, idx) => {
         const prof = getProfileInfo(item.code);
@@ -415,17 +472,25 @@
       });
 
       const filtered = enriched.filter(({ item, daiEval, periEval }) => {
+        const matchToday = !onlyTodayFilter || item.is_updated_today === true;
         const matchRim = !rim || item.rim === rim;
         const matchText = !q || item.code.toLowerCase().includes(q) || item.bladder.toLowerCase().includes(q);
         const matchDai = mainDaiFilter === 'ALL' || daiEval.level === mainDaiFilter;
         const matchPeri = mainPeriFilter === 'ALL' || periEval.level === mainPeriFilter;
-        return matchRim && matchText && matchDai && matchPeri;
+        return matchToday && matchRim && matchText && matchDai && matchPeri;
       });
 
+      const totalCount = allItems.length.toLocaleString();
+      const filteredCount = filtered.length.toLocaleString();
+      const todayTag = onlyTodayFilter ? ' [เฉพาะอัปเดตวันนี้]' : '';
+      const limitNote = filtered.length > 500 ? ' (แสดง 500 รายการแรก)' : '';
+      countEl.textContent = `พบ ${filteredCount} จาก ${totalCount} รายการ${todayTag}${limitNote}`;
+
       tbody.innerHTML = filtered.slice(0, 500).map(({ item: row, idx, prof, daiEval, periEval }) => {
+        const newBadge = row.is_updated_today ? '<span class="new-tag">NEW</span>' : '';
         return `
           <tr>
-            <td><span class="code-link" onclick="openBladderModal(${idx})">${row.code}</span></td>
+            <td><span class="code-link" onclick="openBladderModal(${idx})">${row.code}</span>${newBadge}</td>
             <td>${row.rim}</td>
             <td>${row.bladder}</td>
             <td class="${daiEval.cssClass}">${row.dai_stretch}</td>
